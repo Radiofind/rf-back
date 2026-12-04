@@ -1,6 +1,7 @@
 package com.radiofind.config;
 
 import com.radiofind.security.JwtAuthenticationFilter;
+import com.radiofind.user.entity.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
@@ -35,6 +36,7 @@ public class SecurityConfig {
             .requestMatchers("/api/auth/**", "/error").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/tracks/*/cover", "/api/tracks/*/audio").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/support/contact-messages").permitAll()
+            .requestMatchers("/api/admin/**").hasAuthority(Role.ADMIN.name())
             .anyRequest().authenticated())
         .exceptionHandling(exceptions -> exceptions
             .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))

@@ -1,11 +1,15 @@
 package com.radiofind.track.report;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
+import java.util.List;
 
 public interface TrackReportRepository extends JpaRepository<TrackReport, Long> {
 
@@ -20,6 +24,16 @@ public interface TrackReportRepository extends JpaRepository<TrackReport, Long> 
       @Param("reason") String reason,
       @Param("comment") String comment,
       @Param("createdAt") Instant createdAt);
+
+  @EntityGraph(attributePaths = { "track", "reporter", "reporter.artistProfile" })
+  Page<TrackReport> findByStatus(TrackReportStatus status, Pageable pageable);
+
+  long countByStatus(TrackReportStatus status);
+
+  long countByTrackIdAndStatus(Long trackId, TrackReportStatus status);
+
+  @EntityGraph(attributePaths = "reporter")
+  List<TrackReport> findByTrackIdAndStatus(Long trackId, TrackReportStatus status);
 
   @Modifying
   @Query("DELETE FROM TrackReport r WHERE r.track.id = :trackId")

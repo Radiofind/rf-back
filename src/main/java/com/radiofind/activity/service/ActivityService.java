@@ -9,6 +9,8 @@ import com.radiofind.security.CustomUserDetails;
 import com.radiofind.track.dto.TrackSummaryResponse;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.event.ScheduleChangeRequestedEvent;
+import com.radiofind.track.event.TrackApprovedEvent;
+import com.radiofind.track.event.TrackRejectedEvent;
 import com.radiofind.track.event.TrackDeletedEvent;
 import com.radiofind.user.event.AccountDeletedEvent;
 import com.radiofind.track.event.TrackResubmittedEvent;
@@ -52,6 +54,18 @@ public class ActivityService {
   @Transactional(propagation = Propagation.MANDATORY)
   public void recordScheduleChangeRequested(ScheduleChangeRequestedEvent event) {
     record(event.track(), ActivityType.SCHEDULE_CHANGE_REQUESTED);
+  }
+
+  @EventListener
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void recordTrackApproved(TrackApprovedEvent event) {
+    record(event.track(), ActivityType.TRACK_APPROVED);
+  }
+
+  @EventListener
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void recordTrackRejected(TrackRejectedEvent event) {
+    record(event.track(), ActivityType.TRACK_REJECTED);
   }
 
   @EventListener

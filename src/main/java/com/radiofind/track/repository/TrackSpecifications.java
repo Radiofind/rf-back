@@ -22,6 +22,18 @@ public final class TrackSpecifications {
     return (root, query, cb) -> cb.equal(root.get("status"), status);
   }
 
+  public static Specification<Track> submitted() {
+    return (root, query, cb) -> cb.notEqual(root.get("status"), TrackStatus.DRAFT);
+  }
+
+  public static Specification<Track> taggedWith(String genre) {
+    if (genre == null || genre.isBlank()) {
+      return Specification.unrestricted();
+    }
+
+    return (root, query, cb) -> cb.isMember(genre.trim(), root.get("genres"));
+  }
+
   public static Specification<Track> titleOrArtistContains(String search) {
     if (search == null || search.isBlank()) {
       return Specification.unrestricted();

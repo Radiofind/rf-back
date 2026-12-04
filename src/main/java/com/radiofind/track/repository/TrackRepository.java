@@ -3,7 +3,9 @@ package com.radiofind.track.repository;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,6 +18,12 @@ public interface TrackRepository extends JpaRepository<Track, Long>, JpaSpecific
   long countByOwnerId(Long ownerId);
 
   long countByOwnerIdAndStatus(Long ownerId, TrackStatus status);
+
+  long countByStatus(TrackStatus status);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("SELECT t FROM Track t WHERE t.id = :trackId")
+  Optional<Track> findForDecision(@Param("trackId") long trackId);
 
   @Query("SELECT COALESCE(SUM(t.likesCount), 0) FROM Track t WHERE t.owner.id = :ownerId")
   long sumLikesOfOwner(@Param("ownerId") Long ownerId);

@@ -4,6 +4,8 @@ import com.radiofind.security.CustomUserDetails;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackStatus;
 import com.radiofind.track.event.TrackDeletedEvent;
+import com.radiofind.track.event.TrackRejectedEvent;
+import com.radiofind.track.event.TrackReportClosedEvent;
 import com.radiofind.user.event.AccountDeletedEvent;
 import com.radiofind.track.event.TrackReportedEvent;
 import com.radiofind.track.repository.TrackRepository;
@@ -53,6 +55,18 @@ public class TrackReportService {
     }
 
     eventPublisher.publishEvent(new TrackReportedEvent(track));
+  }
+
+  @EventListener
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void resolveReportsOfRejectedTrack(TrackRejectedEvent event) {
+    Track track = event.track();
+
+    trackReportRepository.findByTrackIdAndStatus(track.getId(), TrackReportStatus.OPEN).forEach(report -> {
+      report.resolve(clock.instant());
+      eventPublisher.publishEvent(
+          new TrackReportClosedEvent(report.getReporter(), track, TrackReportStatus.RESOLVED));
+    });
   }
 
   @EventListener
