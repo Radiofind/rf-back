@@ -104,6 +104,22 @@ public class Track {
     status = TrackStatus.PENDING_REVIEW;
   }
 
+  public void approve() {
+    if (status != TrackStatus.PENDING_REVIEW) {
+      throw new IllegalTrackStatusException("approved", status);
+    }
+
+    status = TrackStatus.APPROVED;
+  }
+
+  public void reject() {
+    if (status != TrackStatus.PENDING_REVIEW && status != TrackStatus.APPROVED) {
+      throw new IllegalTrackStatusException("rejected", status);
+    }
+
+    status = TrackStatus.REJECTED;
+  }
+
   public void requireEditable() {
     if (status == TrackStatus.APPROVED) {
       throw new IllegalTrackStatusException("edited", status);

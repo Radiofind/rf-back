@@ -7,7 +7,11 @@ public enum NotificationType {
   SCHEDULE_CHANGE_REQUESTED(NotificationCategory.RADIO_UPDATES),
   TRACK_DELETED(NotificationCategory.TRACK_UPDATES),
   TRACK_REPORTED(NotificationCategory.MODERATION),
-  TRACK_LIKED(NotificationCategory.LIKES);
+  TRACK_LIKED(NotificationCategory.LIKES),
+  TRACK_APPROVED(NotificationCategory.TRACK_UPDATES),
+  TRACK_REJECTED(NotificationCategory.TRACK_UPDATES),
+  REPORT_DISMISSED(NotificationCategory.MODERATION),
+  REPORT_RESOLVED(NotificationCategory.MODERATION);
 
   private final NotificationCategory category;
 

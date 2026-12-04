@@ -12,6 +12,8 @@ import com.radiofind.track.entity.TrackReviewFlagType;
 import com.radiofind.track.entity.TrackStatus;
 import com.radiofind.track.report.TrackReportReason;
 import com.radiofind.track.report.TrackReportStatus;
+import com.radiofind.track.review.RejectionReason;
+import com.radiofind.track.review.ReviewDecision;
 import com.radiofind.track.schedule.ScheduleChangeRequestStatus;
 import jakarta.annotation.PostConstruct;
 import jakarta.persistence.EntityManagerFactory;
@@ -40,6 +42,8 @@ public class EnumCheckConstraintSynchronizer {
       new EnumColumn("schedule_change_requests", "status", ScheduleChangeRequestStatus.class),
       new EnumColumn("track_reports", "reason", TrackReportReason.class),
       new EnumColumn("track_reports", "status", TrackReportStatus.class),
+      new EnumColumn("track_reviews", "decision", ReviewDecision.class),
+      new EnumColumn("track_reviews", "rejection_reason", RejectionReason.class),
       new EnumColumn("users", "two_factor_method", TwoFactorMethod.class),
       new EnumColumn("two_factor_challenges", "method", TwoFactorMethod.class),
       new EnumColumn("two_factor_enrollments", "method", TwoFactorMethod.class));

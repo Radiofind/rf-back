@@ -68,4 +68,39 @@ class TrackTest {
 
     assertEquals(acceptsLikes, track.acceptsLikes());
   }
+
+  @Test
+  void trackInReviewIsPublishedWhenApproved() {
+    Track track = Track.builder().status(TrackStatus.PENDING_REVIEW).build();
+
+    track.approve();
+
+    assertEquals(TrackStatus.APPROVED, track.getStatus());
+  }
+
+  @ParameterizedTest
+  @EnumSource(value = TrackStatus.class, names = { "DRAFT", "APPROVED", "REJECTED" })
+  void onlyTrackInReviewCanBeApproved(TrackStatus status) {
+    Track track = Track.builder().status(status).build();
+
+    assertThrows(IllegalTrackStatusException.class, track::approve);
+  }
+
+  @ParameterizedTest
+  @EnumSource(value = TrackStatus.class, names = { "PENDING_REVIEW", "APPROVED" })
+  void trackInReviewOrPublishedNeedsChangesWhenRejected(TrackStatus status) {
+    Track track = Track.builder().status(status).build();
+
+    track.reject();
+
+    assertEquals(TrackStatus.REJECTED, track.getStatus());
+  }
+
+  @ParameterizedTest
+  @EnumSource(value = TrackStatus.class, names = { "DRAFT", "REJECTED" })
+  void draftOrAlreadyRejectedTrackCannotBeRejected(TrackStatus status) {
+    Track track = Track.builder().status(status).build();
+
+    assertThrows(IllegalTrackStatusException.class, track::reject);
+  }
 }

@@ -11,6 +11,8 @@ import com.radiofind.track.event.ScheduleChangeRequestedEvent;
 import com.radiofind.track.event.TrackDeletedEvent;
 import com.radiofind.track.event.TrackLikedEvent;
 import com.radiofind.track.event.TrackSubmissionCancelledEvent;
+import com.radiofind.track.event.TrackApprovedEvent;
+import com.radiofind.track.event.TrackRejectedEvent;
 import com.radiofind.track.event.TrackUploadedEvent;
 import com.radiofind.track.service.TrackMapper;
 import com.radiofind.user.entity.User;
@@ -206,5 +208,33 @@ class NotificationServiceTest {
 
     verify(notificationRepository).deleteByTrackId(42L);
     verify(notificationRepository, never()).save(any(Notification.class));
+  }
+
+  @Test
+  void ownerIsToldTheTrackWasApproved() {
+    NotificationService service = new NotificationService(
+        notificationRepository, new TrackMapper(), settingsService, Clock.fixed(NOW, ZoneOffset.UTC));
+    Track track = Track.builder().id(42L).owner(User.builder().id(7L).build()).build();
+    when(settingsService.receives(7L, NotificationCategory.TRACK_UPDATES)).thenReturn(true);
+    ArgumentCaptor<Notification> notification = ArgumentCaptor.forClass(Notification.class);
+
+    service.notifyTrackApproved(new TrackApprovedEvent(track));
+
+    verify(notificationRepository).save(notification.capture());
+    assertEquals(NotificationType.TRACK_APPROVED, notification.getValue().getType());
+  }
+
+  @Test
+  void ownerIsToldTheTrackNeedsChanges() {
+    NotificationService service = new NotificationService(
+        notificationRepository, new TrackMapper(), settingsService, Clock.fixed(NOW, ZoneOffset.UTC));
+    Track track = Track.builder().id(42L).owner(User.builder().id(7L).build()).build();
+    when(settingsService.receives(7L, NotificationCategory.TRACK_UPDATES)).thenReturn(true);
+    ArgumentCaptor<Notification> notification = ArgumentCaptor.forClass(Notification.class);
+
+    service.notifyTrackRejected(new TrackRejectedEvent(track));
+
+    verify(notificationRepository).save(notification.capture());
+    assertEquals(NotificationType.TRACK_REJECTED, notification.getValue().getType());
   }
 }

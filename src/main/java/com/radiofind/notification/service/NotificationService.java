@@ -11,6 +11,8 @@ import com.radiofind.settings.service.SettingsService;
 import com.radiofind.track.dto.TrackSummaryResponse;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.event.ScheduleChangeRequestedEvent;
+import com.radiofind.track.event.TrackApprovedEvent;
+import com.radiofind.track.event.TrackRejectedEvent;
 import com.radiofind.track.event.TrackDeletedEvent;
 import com.radiofind.track.event.TrackLikedEvent;
 import com.radiofind.track.event.TrackResubmittedEvent;
@@ -59,6 +61,18 @@ public class NotificationService {
   @Transactional(propagation = Propagation.MANDATORY)
   public void notifyTrackResubmitted(TrackResubmittedEvent event) {
     notify(event.track(), NotificationType.TRACK_RESUBMITTED_FOR_REVIEW);
+  }
+
+  @EventListener
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void notifyTrackApproved(TrackApprovedEvent event) {
+    notify(event.track(), NotificationType.TRACK_APPROVED);
+  }
+
+  @EventListener
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void notifyTrackRejected(TrackRejectedEvent event) {
+    notify(event.track(), NotificationType.TRACK_REJECTED);
   }
 
   @EventListener

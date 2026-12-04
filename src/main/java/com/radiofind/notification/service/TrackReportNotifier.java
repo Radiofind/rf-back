@@ -3,7 +3,9 @@ package com.radiofind.notification.service;
 import com.radiofind.notification.entity.Notification;
 import com.radiofind.notification.entity.NotificationType;
 import com.radiofind.notification.repository.NotificationRepository;
+import com.radiofind.track.event.TrackReportClosedEvent;
 import com.radiofind.track.event.TrackReportedEvent;
+import com.radiofind.track.report.TrackReportStatus;
 import com.radiofind.user.entity.Role;
 import com.radiofind.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,5 +32,17 @@ public class TrackReportNotifier {
             .track(event.track())
             .build())
         .toList());
+  }
+
+  @EventListener
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void notifyReporter(TrackReportClosedEvent event) {
+    notificationRepository.save(Notification.builder()
+        .recipient(event.reporter())
+        .type(event.outcome() == TrackReportStatus.DISMISSED
+            ? NotificationType.REPORT_DISMISSED
+            : NotificationType.REPORT_RESOLVED)
+        .track(event.track())
+        .build());
   }
 }

@@ -23,6 +23,8 @@ public interface TrackLikeRepository extends JpaRepository<TrackLike, Long>, Jpa
   @EntityGraph(attributePaths = { "track", "track.owner" })
   Page<TrackLike> findAll(Specification<TrackLike> spec, Pageable pageable);
 
+  boolean existsByTrackIdAndUserId(Long trackId, Long userId);
+
   @Query("SELECT l.track FROM TrackLike l WHERE l.track.id = :trackId AND l.user.id = :userId")
   Optional<Track> findLikedTrack(@Param("trackId") long trackId, @Param("userId") long userId);
 
