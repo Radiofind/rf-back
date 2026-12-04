@@ -4,6 +4,8 @@ import com.radiofind.security.CustomUserDetails;
 import com.radiofind.track.entity.IllegalTrackStatusException;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackStatus;
+import com.radiofind.track.event.TrackRejectedEvent;
+import com.radiofind.track.event.TrackReportClosedEvent;
 import com.radiofind.track.event.TrackReportedEvent;
 import com.radiofind.track.repository.TrackRepository;
 import com.radiofind.user.entity.User;
@@ -20,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -145,5 +148,22 @@ class TrackReportServiceTest {
         ResponseStatusException.class, () -> trackReportService.report(reporter, 42L, request));
 
     assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+  }
+
+  @Test
+  void takingTheTrackDownResolvesEveryOpenReportAndTellsEachReporter() {
+    Track track = Track.builder().id(42L).build();
+    User ada = User.builder().id(7L).build();
+    User linus = User.builder().id(8L).build();
+    TrackReport first = TrackReport.builder().reporter(ada).status(TrackReportStatus.OPEN).build();
+    TrackReport second = TrackReport.builder().reporter(linus).status(TrackReportStatus.OPEN).build();
+    when(trackReportRepository.findByTrackIdAndStatus(42L, TrackReportStatus.OPEN)).thenReturn(List.of(first, second));
+
+    trackReportService.resolveReportsOfRejectedTrack(new TrackRejectedEvent(track));
+
+    assertEquals(List.of(TrackReportStatus.RESOLVED, TrackReportStatus.RESOLVED), List.of(first.getStatus(), second.getStatus()));
+    assertEquals(NOW, first.getClosedAt());
+    verify(eventPublisher).publishEvent(new TrackReportClosedEvent(ada, track, TrackReportStatus.RESOLVED));
+    verify(eventPublisher).publishEvent(new TrackReportClosedEvent(linus, track, TrackReportStatus.RESOLVED));
   }
 }

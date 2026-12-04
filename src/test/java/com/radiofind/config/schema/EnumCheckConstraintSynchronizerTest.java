@@ -21,7 +21,7 @@ class EnumCheckConstraintSynchronizerTest {
 
     new EnumCheckConstraintSynchronizer(jdbcTemplate, mock(EntityManagerFactory.class)).synchronize();
 
-    verify(jdbcTemplate, times(15)).execute(sql.capture());
+    verify(jdbcTemplate, times(17)).execute(sql.capture());
     assertEquals(
         List.of(
             "ALTER TABLE user_settings DROP CONSTRAINT IF EXISTS user_settings_language_check, "
@@ -45,11 +45,12 @@ class EnumCheckConstraintSynchronizerTest {
             "ALTER TABLE activities DROP CONSTRAINT IF EXISTS activities_type_check, "
                 + "ADD CONSTRAINT activities_type_check "
                 + "CHECK (type IN ('TRACK_UPLOADED', 'TRACK_SUBMISSION_CANCELLED', 'TRACK_RESUBMITTED', "
-                + "'SCHEDULE_CHANGE_REQUESTED', 'TRACK_DELETED'))",
+                + "'SCHEDULE_CHANGE_REQUESTED', 'TRACK_DELETED', 'TRACK_APPROVED', 'TRACK_REJECTED'))",
             "ALTER TABLE notifications DROP CONSTRAINT IF EXISTS notifications_type_check, "
                 + "ADD CONSTRAINT notifications_type_check "
                 + "CHECK (type IN ('TRACK_SUBMITTED_FOR_REVIEW', 'TRACK_SUBMISSION_CANCELLED', "
-                + "'TRACK_RESUBMITTED_FOR_REVIEW', 'SCHEDULE_CHANGE_REQUESTED', 'TRACK_DELETED', 'TRACK_REPORTED', 'TRACK_LIKED'))",
+                + "'TRACK_RESUBMITTED_FOR_REVIEW', 'SCHEDULE_CHANGE_REQUESTED', 'TRACK_DELETED', 'TRACK_REPORTED', 'TRACK_LIKED', "
+                + "'TRACK_APPROVED', 'TRACK_REJECTED', 'REPORT_DISMISSED', 'REPORT_RESOLVED'))",
             "ALTER TABLE track_review_flags DROP CONSTRAINT IF EXISTS track_review_flags_type_check, "
                 + "ADD CONSTRAINT track_review_flags_type_check "
                 + "CHECK (type IN ('MATCHES_OTHER_USERS_TRACK', 'RESEMBLES_OWN_TRACK', 'REUPLOAD_OF_REJECTED_TRACK'))",
@@ -63,6 +64,13 @@ class EnumCheckConstraintSynchronizerTest {
             "ALTER TABLE track_reports DROP CONSTRAINT IF EXISTS track_reports_status_check, "
                 + "ADD CONSTRAINT track_reports_status_check "
                 + "CHECK (status IN ('OPEN', 'RESOLVED', 'DISMISSED'))",
+            "ALTER TABLE track_reviews DROP CONSTRAINT IF EXISTS track_reviews_decision_check, "
+                + "ADD CONSTRAINT track_reviews_decision_check "
+                + "CHECK (decision IN ('APPROVED', 'REJECTED'))",
+            "ALTER TABLE track_reviews DROP CONSTRAINT IF EXISTS track_reviews_rejection_reason_check, "
+                + "ADD CONSTRAINT track_reviews_rejection_reason_check "
+                + "CHECK (rejection_reason IN ('AUDIO_QUALITY', 'COPYRIGHT', 'INAPPROPRIATE_CONTENT', "
+                + "'MISLEADING_METADATA', 'DUPLICATE', 'OTHER'))",
             "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_two_factor_method_check, "
                 + "ADD CONSTRAINT users_two_factor_method_check "
                 + "CHECK (two_factor_method IN ('EMAIL', 'RECOVERY_EMAIL', 'AUTHENTICATOR'))",

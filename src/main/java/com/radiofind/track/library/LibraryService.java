@@ -30,6 +30,7 @@ public class LibraryService {
   public PageResponse<TrackResponse> getLibrary(CustomUserDetails userDetails, LibraryQuery query) {
     Specification<TrackLike> filter = Specification.allOf(
         LibrarySpecifications.likedBy(userDetails.getUser().getId()),
+        LibrarySpecifications.publishedOrOwnedBy(userDetails.getUser().getId()),
         LibrarySpecifications.titleOrArtistContains(query.search()));
 
     return PageResponse.of(

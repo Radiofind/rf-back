@@ -103,7 +103,7 @@ public class TrackMapper {
         .createdAt(track.getCreatedAt());
   }
 
-  private String coverUrl(Track track) {
+  public String coverUrl(Track track) {
     return track.getCoverFileName() != null
         ? COVER_URL.formatted(track.getId())
         : null;

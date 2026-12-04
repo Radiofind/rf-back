@@ -2,5 +2,5 @@ package com.radiofind.track.review;
 
 import java.time.Instant;
 
-public record RejectionReasonResponse(String summary, String details, String reviewer, Instant reviewedAt) {
+public record RejectionReasonResponse(RejectionReason reason, String details, Instant reviewedAt) {
 }

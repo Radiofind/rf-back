@@ -4,6 +4,8 @@ import com.radiofind.track.entity.Track;
 import com.radiofind.user.entity.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 
@@ -45,4 +47,24 @@ public class TrackReport {
 
   @Column(name = "created_at", nullable = false, updatable = false)
   private Instant createdAt;
+
+  @Column(name = "closed_at")
+  private Instant closedAt;
+
+  public void dismiss(Instant at) {
+    if (status != TrackReportStatus.OPEN) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Report is already closed");
+    }
+
+    close(TrackReportStatus.DISMISSED, at);
+  }
+
+  public void resolve(Instant at) {
+    close(TrackReportStatus.RESOLVED, at);
+  }
+
+  private void close(TrackReportStatus outcome, Instant at) {
+    status = outcome;
+    closedAt = at;
+  }
 }
