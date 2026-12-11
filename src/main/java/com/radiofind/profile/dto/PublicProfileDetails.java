@@ -10,6 +10,7 @@ import java.util.List;
 @Builder
 public record PublicProfileDetails(
     ArtistType artistType,
+    String artistName,
     List<String> mainGenres,
     List<String> additionalGenres,
     String shortDescription,

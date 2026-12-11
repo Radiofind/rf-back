@@ -18,6 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -181,5 +183,17 @@ class SettingsServiceTest {
         .build()));
 
     assertEquals(ProfileVisibility.FOLLOWERS, settingsService.profileVisibilityOf(USER_ID));
+  }
+
+  @Test
+  void profilesOfUsersWhoNeverSavedSettingsAreVisibleToEveryoneInAList() {
+    when(userSettingsRepository.findByUserIdIn(List.of(1L, 2L))).thenReturn(List.of(UserSettings.builder()
+        .user(User.builder().id(1L).build())
+        .profileVisibility(ProfileVisibility.FOLLOWERS)
+        .build()));
+
+    Map<Long, ProfileVisibility> visibilities = settingsService.profileVisibilitiesOf(List.of(1L, 2L));
+
+    assertEquals(Map.of(1L, ProfileVisibility.FOLLOWERS, 2L, ProfileVisibility.EVERYONE), visibilities);
   }
 }

@@ -16,6 +16,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
 @Service
 public class SettingsService {
 
@@ -73,6 +78,17 @@ public class SettingsService {
   @Transactional(readOnly = true)
   public ProfileVisibility profileVisibilityOf(long userId) {
     return findSettings(userId).getProfileVisibility();
+  }
+
+  @Transactional(readOnly = true)
+  public Map<Long, ProfileVisibility> profileVisibilitiesOf(Collection<Long> userIds) {
+    Map<Long, ProfileVisibility> stored = userSettingsRepository.findByUserIdIn(userIds).stream()
+        .collect(Collectors.toMap(settings -> settings.getUser().getId(), UserSettings::getProfileVisibility));
+    ProfileVisibility byDefault = UserSettings.builder().build().getProfileVisibility();
+
+    return userIds.stream()
+        .distinct()
+        .collect(Collectors.toMap(Function.identity(), userId -> stored.getOrDefault(userId, byDefault)));
   }
 
   @EventListener

@@ -24,13 +24,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class PublicProfileService {
 
-  private static final String AVATAR_URL = "/api/users/%s/avatar";
-
   private final PublicProfiles publicProfiles;
 
   private final ProfileAccessResolver profileAccessResolver;
 
   private final ProfileCounters profileCounters;
+
+  private final ProfileAvatars profileAvatars;
 
   private final AvatarFiles avatarFiles;
 
@@ -42,9 +42,7 @@ public class PublicProfileService {
     return new PublicProfileResponse(
         owner.getPublicId(),
         DisplayName.of(owner),
-        viewing.showsAvatar() && avatarFiles.find(owner.getAvatarFileName()).isPresent()
-            ? AVATAR_URL.formatted(owner.getPublicId())
-            : null,
+        profileAvatars.urlOf(owner, viewing),
         viewing.access(),
         viewing.own(),
         viewing.following(),
@@ -63,6 +61,12 @@ public class PublicProfileService {
     return avatarFiles.find(owner.getAvatarFileName());
   }
 
+  private static String artistNameOf(ArtistProfile artistProfile) {
+    String artistName = artistProfile.getArtistName();
+
+    return artistName == null || artistName.isBlank() ? null : artistName.trim();
+  }
+
   private PublicProfileDetails detailsOf(User owner) {
     ArtistProfile artistProfile = owner.getArtistProfile() != null
         ? owner.getArtistProfile()
@@ -70,6 +74,7 @@ public class PublicProfileService {
 
     return PublicProfileDetails.builder()
         .artistType(artistProfile.getType() != null ? artistProfile.getType() : ArtistType.DEFAULT)
+        .artistName(artistNameOf(artistProfile))
         .mainGenres(List.copyOf(artistProfile.getMainGenres()))
         .additionalGenres(List.copyOf(artistProfile.getAdditionalGenres()))
         .shortDescription(artistProfile.getShortDescription())
