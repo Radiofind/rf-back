@@ -42,7 +42,10 @@ public class TrackReportService {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot report your own track");
     }
 
-    track.requireStatus(TrackStatus.APPROVED, "reported");
+    if (track.getStatus() != TrackStatus.APPROVED) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Track not found");
+    }
+
     String comment = normalize(request.comment());
 
     if (request.reason() == TrackReportReason.OTHER && comment == null) {

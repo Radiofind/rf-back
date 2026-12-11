@@ -16,14 +16,8 @@ final class LibrarySpecifications {
     return (root, query, cb) -> cb.equal(root.get("user").get("id"), userId);
   }
 
-  static Specification<TrackLike> publishedOrOwnedBy(Long userId) {
-    return (root, query, cb) -> {
-      Path<Track> track = root.get("track");
-
-      return cb.or(
-          cb.equal(track.get("status"), TrackStatus.APPROVED),
-          cb.equal(track.get("owner").get("id"), userId));
-    };
+  static Specification<TrackLike> published() {
+    return (root, query, cb) -> cb.equal(root.get("track").get("status"), TrackStatus.APPROVED);
   }
 
   static Specification<TrackLike> titleOrArtistContains(String search) {
