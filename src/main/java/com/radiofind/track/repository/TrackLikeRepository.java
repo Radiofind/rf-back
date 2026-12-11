@@ -2,6 +2,7 @@ package com.radiofind.track.repository;
 
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackLike;
+import com.radiofind.track.entity.TrackStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,8 +26,10 @@ public interface TrackLikeRepository extends JpaRepository<TrackLike, Long>, Jpa
 
   boolean existsByTrackIdAndUserId(Long trackId, Long userId);
 
-  @Query("SELECT l.track FROM TrackLike l WHERE l.track.id = :trackId AND l.user.id = :userId")
-  Optional<Track> findLikedTrack(@Param("trackId") long trackId, @Param("userId") long userId);
+  @Query("SELECT l.track FROM TrackLike l "
+      + "WHERE l.track.id = :trackId AND l.user.id = :userId AND l.track.status = :status")
+  Optional<Track> findLikedTrack(
+      @Param("trackId") long trackId, @Param("userId") long userId, @Param("status") TrackStatus status);
 
   @Modifying
   @Query(value = """

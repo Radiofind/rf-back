@@ -5,6 +5,7 @@ import com.radiofind.security.CustomUserDetails;
 import com.radiofind.track.dto.TrackDetailsResponse;
 import com.radiofind.track.dto.TrackResponse;
 import com.radiofind.track.entity.TrackLike;
+import com.radiofind.track.entity.TrackStatus;
 import com.radiofind.track.repository.TrackLikeRepository;
 import com.radiofind.track.service.AudioStreamTokens;
 import com.radiofind.track.service.TrackMapper;
@@ -30,7 +31,7 @@ public class LibraryService {
   public PageResponse<TrackResponse> getLibrary(CustomUserDetails userDetails, LibraryQuery query) {
     Specification<TrackLike> filter = Specification.allOf(
         LibrarySpecifications.likedBy(userDetails.getUser().getId()),
-        LibrarySpecifications.publishedOrOwnedBy(userDetails.getUser().getId()),
+        LibrarySpecifications.published(),
         LibrarySpecifications.titleOrArtistContains(query.search()));
 
     return PageResponse.of(
@@ -42,7 +43,7 @@ public class LibraryService {
 
   @Transactional(readOnly = true)
   public TrackDetailsResponse getDetails(CustomUserDetails userDetails, Long trackId) {
-    return trackLikeRepository.findLikedTrack(trackId, userDetails.getUser().getId())
+    return trackLikeRepository.findLikedTrack(trackId, userDetails.getUser().getId(), TrackStatus.APPROVED)
         .map(trackMapper::toPublicDetails)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Track is not in your library"));
   }

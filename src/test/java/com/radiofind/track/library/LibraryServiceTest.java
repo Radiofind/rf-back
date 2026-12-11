@@ -6,6 +6,7 @@ import com.radiofind.track.dto.TrackDetailsResponse;
 import com.radiofind.track.dto.TrackResponse;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackLike;
+import com.radiofind.track.entity.TrackStatus;
 import com.radiofind.track.repository.TrackLikeRepository;
 import com.radiofind.track.service.AudioStreamTokens;
 import com.radiofind.track.service.TrackMapper;
@@ -121,7 +122,7 @@ class LibraryServiceTest {
         .artistName("Neon Lights")
         .owner(User.builder().id(1L).name("Ada").surname("Lovelace").build())
         .build();
-    when(trackLikeRepository.findLikedTrack(42L, 7L)).thenReturn(Optional.of(track));
+    when(trackLikeRepository.findLikedTrack(42L, 7L, TrackStatus.APPROVED)).thenReturn(Optional.of(track));
 
     TrackDetailsResponse details = libraryService.getDetails(
         new CustomUserDetails(User.builder().id(7L).build()), 42L);
@@ -132,12 +133,12 @@ class LibraryServiceTest {
 
   @Test
   void detailsOfATrackOutsideTheLibraryAreNotFound() {
-    when(trackLikeRepository.findLikedTrack(42L, 7L)).thenReturn(Optional.empty());
+    when(trackLikeRepository.findLikedTrack(42L, 7L, TrackStatus.APPROVED)).thenReturn(Optional.empty());
 
     ResponseStatusException error = assertThrows(ResponseStatusException.class, () -> libraryService.getDetails(
         new CustomUserDetails(User.builder().id(7L).build()), 42L));
 
     assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
-    verify(trackLikeRepository).findLikedTrack(42L, 7L);
+    verify(trackLikeRepository).findLikedTrack(42L, 7L, TrackStatus.APPROVED);
   }
 }
