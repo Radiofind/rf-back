@@ -1,11 +1,9 @@
 package com.radiofind.track.details;
 
-import com.radiofind.profile.access.ProfileAccessResolver;
 import com.radiofind.security.CustomUserDetails;
 import com.radiofind.track.dto.TrackDetailsResponse;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackStatus;
-import com.radiofind.track.repository.TrackLikeRepository;
 import com.radiofind.track.repository.TrackRepository;
 import com.radiofind.track.service.TrackMapper;
 import lombok.RequiredArgsConstructor;
@@ -20,10 +18,6 @@ public class ListenerTrackDetailsService {
 
   private final TrackRepository trackRepository;
 
-  private final TrackLikeRepository trackLikeRepository;
-
-  private final ProfileAccessResolver profileAccessResolver;
-
   private final TrackMapper trackMapper;
 
   @Transactional(readOnly = true)
@@ -35,16 +29,11 @@ public class ListenerTrackDetailsService {
       return trackMapper.toDetails(track);
     }
 
-    if (track.getStatus() != TrackStatus.APPROVED || !isVisibleTo(track, viewerId)) {
+    if (track.getStatus() != TrackStatus.APPROVED) {
       throw notFound();
     }
 
     return trackMapper.toPublicDetails(track);
-  }
-
-  private boolean isVisibleTo(Track track, long viewerId) {
-    return trackLikeRepository.existsByTrackIdAndUserId(track.getId(), viewerId)
-        || profileAccessResolver.resolve(viewerId, track.getOwner()).showsDetails();
   }
 
   private static ResponseStatusException notFound() {
