@@ -1,7 +1,6 @@
 package com.radiofind.track.report;
 
 import com.radiofind.security.CustomUserDetails;
-import com.radiofind.track.entity.IllegalTrackStatusException;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackStatus;
 import com.radiofind.track.event.TrackRejectedEvent;
@@ -11,6 +10,8 @@ import com.radiofind.track.repository.TrackRepository;
 import com.radiofind.user.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -124,18 +125,23 @@ class TrackReportServiceTest {
     verifyNoInteractions(trackReportRepository);
   }
 
-  @Test
-  void unpublishedTrackCannotBeReported() {
+  @ParameterizedTest
+  @EnumSource(value = TrackStatus.class, names = { "DRAFT", "PENDING_REVIEW", "REJECTED" })
+  void unpublishedTrackIsNotFound(TrackStatus status) {
     Track track = Track.builder()
         .id(42L)
-        .status(TrackStatus.PENDING_REVIEW)
+        .status(status)
         .owner(User.builder().id(1L).build())
         .build();
     when(trackRepository.findById(42L)).thenReturn(Optional.of(track));
     CustomUserDetails reporter = new CustomUserDetails(User.builder().id(7L).build());
     TrackReportRequest request = new TrackReportRequest(TrackReportReason.SPAM, null);
 
-    assertThrows(IllegalTrackStatusException.class, () -> trackReportService.report(reporter, 42L, request));
+    ResponseStatusException error = assertThrows(
+        ResponseStatusException.class, () -> trackReportService.report(reporter, 42L, request));
+
+    assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
+    verifyNoInteractions(trackReportRepository);
   }
 
   @Test
