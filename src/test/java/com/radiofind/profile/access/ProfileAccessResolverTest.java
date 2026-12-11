@@ -10,6 +10,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -52,5 +56,39 @@ class ProfileAccessResolverTest {
     ProfileViewing viewing = profileAccessResolver.resolve(7L, User.builder().id(1L).build());
 
     assertEquals(new ProfileViewing(ProfileAccess.RESTRICTED, false, false), viewing);
+  }
+
+  @Test
+  void everyProfileOfAListIsResolvedForTheViewer() {
+    when(followRepository.findFolloweeIdsAmong(7L, List.of(1L, 2L))).thenReturn(Set.of(1L));
+    when(settingsService.profileVisibilitiesOf(List.of(1L, 2L)))
+        .thenReturn(Map.of(1L, ProfileVisibility.FOLLOWERS, 2L, ProfileVisibility.FOLLOWERS));
+
+    Map<Long, ProfileViewing> viewings = profileAccessResolver.resolveAll(
+        7L,
+        List.of(User.builder().id(1L).build(), User.builder().id(2L).build()));
+
+    assertEquals(
+        Map.of(
+            1L, new ProfileViewing(ProfileAccess.FULL, false, true),
+            2L, new ProfileViewing(ProfileAccess.RESTRICTED, false, false)),
+        viewings);
+  }
+
+  @Test
+  void ownerSeesTheirOwnProfileInFullWithinAList() {
+    when(settingsService.profileVisibilitiesOf(List.of(7L))).thenReturn(Map.of(7L, ProfileVisibility.ONLY_ME));
+
+    Map<Long, ProfileViewing> viewings = profileAccessResolver.resolveAll(7L, List.of(User.builder().id(7L).build()));
+
+    assertEquals(Map.of(7L, new ProfileViewing(ProfileAccess.FULL, true, false)), viewings);
+  }
+
+  @Test
+  void emptyListIsResolvedWithoutLookups() {
+    Map<Long, ProfileViewing> viewings = profileAccessResolver.resolveAll(7L, List.of());
+
+    assertEquals(Map.of(), viewings);
+    verifyNoInteractions(settingsService, followRepository);
   }
 }
