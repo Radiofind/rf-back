@@ -2,6 +2,10 @@ package com.radiofind.track.repository;
 
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.entity.TrackStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -14,6 +18,10 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TrackRepository extends JpaRepository<Track, Long>, JpaSpecificationExecutor<Track> {
+
+  @Override
+  @EntityGraph(attributePaths = "owner")
+  Page<Track> findAll(Specification<Track> spec, Pageable pageable);
 
   long countByOwnerId(Long ownerId);
 
