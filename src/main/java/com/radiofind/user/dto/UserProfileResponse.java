@@ -2,6 +2,7 @@ package com.radiofind.user.dto;
 
 import com.radiofind.artist.dto.ArtistSocialLinksDto;
 import com.radiofind.artist.entity.ArtistType;
+import com.radiofind.user.entity.AccountType;
 import lombok.*;
 
 import java.time.LocalDate;
@@ -23,6 +24,8 @@ public class UserProfileResponse {
   private String recoveryEmail;
 
   private LocalDate dateOfBirth;
+
+  private AccountType accountType;
 
   private ArtistType artistType;
 

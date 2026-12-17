@@ -11,6 +11,7 @@ import com.radiofind.storage.service.TestImages;
 import com.radiofind.user.dto.UpdateUserProfileRequest;
 import com.radiofind.user.dto.UpdateUserProfileResponse;
 import com.radiofind.user.dto.UserProfileResponse;
+import com.radiofind.user.entity.AccountType;
 import com.radiofind.user.entity.User;
 import com.radiofind.track.repository.TrackRepository;
 import com.radiofind.user.repository.UserRepository;
@@ -101,6 +102,19 @@ class UserServiceTest {
   @Test
   void currentUserHasNoAvatarUrlWithoutAvatar() {
     assertNull(userService.getCurrentUser(userWithAvatar(null)).getAvatarUrl());
+  }
+
+  @Test
+  void profileShowsTheAccountType() {
+    User user = User.builder()
+        .id(USER_ID)
+        .accountType(AccountType.LISTENER)
+        .build();
+    when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+
+    UserProfileResponse profile = userService.getUserProfile(new CustomUserDetails(user));
+
+    assertEquals(AccountType.LISTENER, profile.getAccountType());
   }
 
   @Test

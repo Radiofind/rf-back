@@ -63,6 +63,8 @@ public class UserService {
         .surname(user.getSurname())
         .email(user.getEmail())
         .avatarUrl(getAvatarUrl(user))
+        .accountType(user.getAccountType())
+        .onboardingCompleted(user.isOnboardingCompleted())
         .build();
   }
 
@@ -221,6 +223,7 @@ public class UserService {
         .email(user.getEmail())
         .recoveryEmail(user.getRecoveryEmail())
         .dateOfBirth(user.getDateOfBirth())
+        .accountType(user.getAccountType())
         .artistType(
             artistProfile != null && artistProfile.getType() != null
                 ? artistProfile.getType()

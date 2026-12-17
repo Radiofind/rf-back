@@ -73,6 +73,7 @@ public class PublicProfileService {
         : ArtistProfile.builder().build();
 
     return PublicProfileDetails.builder()
+        .accountType(owner.getAccountType())
         .artistType(artistProfile.getType() != null ? artistProfile.getType() : ArtistType.DEFAULT)
         .artistName(artistNameOf(artistProfile))
         .mainGenres(List.copyOf(artistProfile.getMainGenres()))

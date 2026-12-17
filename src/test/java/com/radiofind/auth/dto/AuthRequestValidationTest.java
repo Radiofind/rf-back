@@ -70,12 +70,9 @@ class AuthRequestValidationTest {
     request.setRecoveryEmail("also-not-an-email");
     request.setDateOfBirth(LocalDate.now().plusDays(1));
     request.setPassword("short");
-    ArtistInformationDto artistInformation = new ArtistInformationDto();
-    artistInformation.setArtistName("a".repeat(151));
-    request.setArtistInformation(artistInformation);
 
     assertEquals(
-        Set.of("email", "recoveryEmail", "dateOfBirth", "password", "artistInformation.artistName"),
+        Set.of("email", "recoveryEmail", "dateOfBirth", "password"),
         invalidFields(request));
   }
 

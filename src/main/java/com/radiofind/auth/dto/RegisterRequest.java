@@ -1,6 +1,5 @@
 package com.radiofind.auth.dto;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -37,7 +36,4 @@ public class RegisterRequest {
   @NotBlank
   @Size(min = 8, max = 72, message = "Password must contain between 8 and 72 characters")
   private String password;
-
-  @Valid
-  private ArtistInformationDto artistInformation;
 }
