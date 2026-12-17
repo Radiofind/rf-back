@@ -9,6 +9,7 @@ import com.radiofind.profile.dto.PublicProfileResponse;
 import com.radiofind.security.CustomUserDetails;
 import com.radiofind.storage.service.AvatarFiles;
 import com.radiofind.storage.service.AvatarImage;
+import com.radiofind.user.entity.AccountType;
 import com.radiofind.user.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -113,6 +114,21 @@ class PublicProfileServiceTest {
 
     assertEquals("Ada L.", profile.displayName());
     assertEquals("Analytical Engine", profile.details().artistName());
+  }
+
+  @Test
+  void fullProfileShowsTheAccountType() {
+    User owner = User.builder().id(1L).publicId(PUBLIC_ID).name("Ada").surname("Lovelace")
+        .createdAt(LocalDateTime.parse("2025-03-14T09:26:53"))
+        .accountType(AccountType.LISTENER)
+        .build();
+    when(publicProfiles.require(PUBLIC_ID)).thenReturn(owner);
+    when(profileAccessResolver.resolve(7L, owner))
+        .thenReturn(new ProfileViewing(ProfileAccess.FULL, false, true));
+
+    PublicProfileDetails details = publicProfileService.getProfile(viewer(), PUBLIC_ID).details();
+
+    assertEquals(AccountType.LISTENER, details.accountType());
   }
 
   @ParameterizedTest

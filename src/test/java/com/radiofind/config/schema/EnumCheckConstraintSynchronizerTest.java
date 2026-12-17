@@ -21,7 +21,7 @@ class EnumCheckConstraintSynchronizerTest {
 
     new EnumCheckConstraintSynchronizer(jdbcTemplate, mock(EntityManagerFactory.class)).synchronize();
 
-    verify(jdbcTemplate, times(17)).execute(sql.capture());
+    verify(jdbcTemplate, times(18)).execute(sql.capture());
     assertEquals(
         List.of(
             "ALTER TABLE user_settings DROP CONSTRAINT IF EXISTS user_settings_language_check, "
@@ -74,6 +74,9 @@ class EnumCheckConstraintSynchronizerTest {
             "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_two_factor_method_check, "
                 + "ADD CONSTRAINT users_two_factor_method_check "
                 + "CHECK (two_factor_method IN ('EMAIL', 'RECOVERY_EMAIL', 'AUTHENTICATOR'))",
+            "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_account_type_check, "
+                + "ADD CONSTRAINT users_account_type_check "
+                + "CHECK (account_type IN ('LISTENER', 'MUSICIAN'))",
             "ALTER TABLE two_factor_challenges DROP CONSTRAINT IF EXISTS two_factor_challenges_method_check, "
                 + "ADD CONSTRAINT two_factor_challenges_method_check "
                 + "CHECK (method IN ('EMAIL', 'RECOVERY_EMAIL', 'AUTHENTICATOR'))",

@@ -44,6 +44,21 @@ class GenreCatalogTest {
     assertEquals(expected, catalog.isGenre(code));
   }
 
+  @ParameterizedTest
+  @CsvSource({
+      "ROCK, true",
+      "ELECTRONIC, true",
+      "HOUSE, false",
+      "GRUNGE, false",
+      "rock, false"
+  })
+  void onlyTopLevelGroupsAreTopLevelGroups(String code, boolean expected) {
+    GenreCatalog catalog = new GenreCatalog(
+        new ByteArrayResource(CATALOG.getBytes(StandardCharsets.UTF_8)), JsonMapper.builder().build());
+
+    assertEquals(expected, catalog.isTopLevelGroup(code));
+  }
+
   @Test
   void bundledCatalogKnowsNestedGenres() {
     GenreCatalog catalog = new GenreCatalog(

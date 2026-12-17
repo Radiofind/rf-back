@@ -85,17 +85,13 @@ public class AuthService {
         .createdAt(LocalDateTime.now())
         .subscriptionType(SubscriptionType.FREE)
         .uploadsThisMonth(0)
+        .onboardingCompleted(false)
         .build();
 
     userRepository.save(user);
 
-    ArtistInformationDto artistInformation = Optional.ofNullable(request.getArtistInformation())
-        .orElseGet(ArtistInformationDto::new);
-
     ArtistProfile artistProfile = ArtistProfile.builder()
-        .type(Optional.ofNullable(artistInformation.getTypeOfArtist()).orElse(ArtistType.DEFAULT))
-        .artistName(artistInformation.getArtistName())
-        .description(artistInformation.getDescription())
+        .type(ArtistType.DEFAULT)
         .user(user)
         .build();
 
