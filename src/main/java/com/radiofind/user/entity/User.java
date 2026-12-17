@@ -73,6 +73,15 @@ public class User {
   @Column(name = "totp_last_used_step")
   private Long totpLastUsedStep;
 
+  @Enumerated(EnumType.STRING)
+  @Column(name = "account_type", length = 30)
+  private AccountType accountType;
+
+  @Column(name = "onboarding_completed", nullable = false)
+  @ColumnDefault("true")
+  @Builder.Default
+  private boolean onboardingCompleted = true;
+
   @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
   private ArtistProfile artistProfile;
 }

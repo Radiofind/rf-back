@@ -3,7 +3,6 @@ package com.radiofind.auth.service;
 import com.radiofind.artist.entity.ArtistProfile;
 import com.radiofind.artist.entity.ArtistType;
 import com.radiofind.artist.repository.ArtistProfileRepository;
-import com.radiofind.auth.dto.ArtistInformationDto;
 import com.radiofind.auth.dto.AuthResponse;
 import com.radiofind.auth.dto.ForgotPasswordRequest;
 import com.radiofind.auth.dto.LoginRequest;
@@ -449,63 +448,35 @@ class AuthServiceTest {
   }
 
   @Test
-  void registerCreatesArtistProfileAndReturnsJwt() {
+  void registerCreatesDefaultArtistProfileAndReturnsJwt() {
     when(jwtService.generateToken(any(User.class))).thenReturn("jwt-token");
-    ArtistInformationDto artistInformation = new ArtistInformationDto();
-    artistInformation.setTypeOfArtist(ArtistType.BAND);
-    artistInformation.setArtistName("The Engines");
-    artistInformation.setDescription("Analytical engine band");
     RegisterRequest request = new RegisterRequest();
     request.setEmail("ada@example.com");
     request.setPassword("password");
-    request.setArtistInformation(artistInformation);
 
     AuthResponse response = authService.register(request);
-
-    ArgumentCaptor<ArtistProfile> artistProfile = ArgumentCaptor.forClass(ArtistProfile.class);
-    verify(artistProfileRepository).save(artistProfile.capture());
-    ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
-    verify(userRepository, times(2)).save(saved.capture());
-    User user = saved.getValue();
-    assertEquals(ArtistType.BAND, artistProfile.getValue().getType());
-    assertEquals("The Engines", artistProfile.getValue().getArtistName());
-    assertSame(user, artistProfile.getValue().getUser());
-    assertSame(artistProfile.getValue(), user.getArtistProfile());
-    assertEquals("encoded:password", user.getPassword());
-    assertEquals("jwt-token", response.getToken());
-    assertFalse(response.isRequiresTwoFactor());
-  }
-
-  @Test
-  void registerCreatesDefaultArtistProfileWithoutArtistInformation() {
-    RegisterRequest request = new RegisterRequest();
-    request.setEmail("ada@example.com");
-    request.setPassword("password");
-
-    authService.register(request);
 
     ArgumentCaptor<ArtistProfile> artistProfile = ArgumentCaptor.forClass(ArtistProfile.class);
     verify(artistProfileRepository).save(artistProfile.capture());
     assertEquals(ArtistType.ARTIST, artistProfile.getValue().getType());
     assertNull(artistProfile.getValue().getArtistName());
     assertSame(artistProfile.getValue(), artistProfile.getValue().getUser().getArtistProfile());
+    assertEquals("encoded:password", artistProfile.getValue().getUser().getPassword());
+    assertEquals("jwt-token", response.getToken());
+    assertFalse(response.isRequiresTwoFactor());
   }
 
   @Test
-  void registerDefaultsArtistTypeWhenItIsMissing() {
+  void registeredUserStillHasToCompleteOnboarding() {
     RegisterRequest request = new RegisterRequest();
     request.setEmail("ada@example.com");
     request.setPassword("password");
-    ArtistInformationDto artistInformation = new ArtistInformationDto();
-    artistInformation.setArtistName("Ada");
-    request.setArtistInformation(artistInformation);
 
     authService.register(request);
 
-    ArgumentCaptor<ArtistProfile> artistProfile = ArgumentCaptor.forClass(ArtistProfile.class);
-    verify(artistProfileRepository).save(artistProfile.capture());
-    assertEquals(ArtistType.ARTIST, artistProfile.getValue().getType());
-    assertEquals("Ada", artistProfile.getValue().getArtistName());
+    ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
+    verify(userRepository, times(2)).save(saved.capture());
+    assertFalse(saved.getValue().isOnboardingCompleted());
   }
 
   @Test

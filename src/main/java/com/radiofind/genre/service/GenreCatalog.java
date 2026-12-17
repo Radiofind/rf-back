@@ -11,23 +11,31 @@ import java.io.InputStream;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class GenreCatalog {
 
   private final Set<String> genres;
 
+  private final Set<String> topLevelGroups;
+
   public GenreCatalog(
       @Value("classpath:genres/genre-catalog.json") Resource catalog,
       ObjectMapper objectMapper) {
+    List<GenreNode> nodes = read(catalog, objectMapper);
     Set<String> leaves = new HashSet<>();
-    collectLeaves(read(catalog, objectMapper), leaves);
+    collectLeaves(nodes, leaves);
     this.genres = Set.copyOf(leaves);
+    this.topLevelGroups = nodes.stream().map(GenreNode::code).collect(Collectors.toUnmodifiableSet());
   }
 
-  // Group nodes only structure the catalog and are never a valid value
   public boolean isGenre(String code) {
     return genres.contains(code);
+  }
+
+  public boolean isTopLevelGroup(String code) {
+    return topLevelGroups.contains(code);
   }
 
   private static List<GenreNode> read(Resource catalog, ObjectMapper objectMapper) {
