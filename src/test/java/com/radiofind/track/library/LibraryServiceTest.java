@@ -2,6 +2,7 @@ package com.radiofind.track.library;
 
 import com.radiofind.common.dto.PageResponse;
 import com.radiofind.security.CustomUserDetails;
+import com.radiofind.track.download.TrackDownloadPermissions;
 import com.radiofind.track.dto.TrackDetailsResponse;
 import com.radiofind.track.dto.TrackResponse;
 import com.radiofind.track.entity.Track;
@@ -29,6 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -46,6 +48,9 @@ class LibraryServiceTest {
 
   @Mock
   private AudioStreamTokens audioStreamTokens;
+
+  @Mock
+  private TrackDownloadPermissions trackDownloadPermissions;
 
   @Spy
   private TrackMapper trackMapper = new TrackMapper();
@@ -65,7 +70,7 @@ class LibraryServiceTest {
     when(trackLikeRepository.findAll(
         ArgumentMatchers.<Specification<TrackLike>>any(), ArgumentMatchers.any(Pageable.class)))
         .thenAnswer(invocation -> new PageImpl<>(List.of(like), invocation.getArgument(1), 1));
-    when(audioStreamTokens.issue(42L)).thenReturn("signed");
+    when(audioStreamTokens.issue(42L, false)).thenReturn("signed");
 
     PageResponse<TrackResponse> library = libraryService.getLibrary(
         new CustomUserDetails(User.builder().id(7L).build()),
@@ -76,6 +81,30 @@ class LibraryServiceTest {
     assertEquals(Instant.parse("2026-11-01T09:00:00Z"), item.getLikedAt());
     assertEquals("/api/tracks/42/audio?token=signed", item.getAudioUrl());
     assertFalse(item.isOwn());
+  }
+
+  @Test
+  void libraryTrackIsDownloadableOnlyWhenPermitted() {
+    Track permitted = Track.builder().id(41L).owner(User.builder().id(1L).build()).build();
+    Track forbidden = Track.builder().id(42L).owner(User.builder().id(2L).build()).build();
+    User fan = User.builder().id(7L).build();
+    TrackLike permittedLike = TrackLike.builder().id(5L).track(permitted).user(fan).build();
+    TrackLike forbiddenLike = TrackLike.builder().id(6L).track(forbidden).user(fan).build();
+    when(trackLikeRepository.findAll(
+        ArgumentMatchers.<Specification<TrackLike>>any(), ArgumentMatchers.any(Pageable.class)))
+        .thenAnswer(invocation -> new PageImpl<>(List.of(permittedLike, forbiddenLike), invocation.getArgument(1), 2));
+    when(trackDownloadPermissions.downloadableTrackIds(List.of(permitted, forbidden), 7L)).thenReturn(Set.of(41L));
+    when(audioStreamTokens.issue(41L, true)).thenReturn("downloadable");
+    when(audioStreamTokens.issue(42L, false)).thenReturn("stream-only");
+
+    PageResponse<TrackResponse> library = libraryService.getLibrary(
+        new CustomUserDetails(fan),
+        new LibraryQuery(null, LibrarySort.ADDED, Sort.Direction.DESC, 0, 10));
+
+    assertTrue(library.items().get(0).isDownloadable());
+    assertEquals("/api/tracks/41/audio?token=downloadable", library.items().get(0).getAudioUrl());
+    assertFalse(library.items().get(1).isDownloadable());
+    assertEquals("/api/tracks/42/audio?token=stream-only", library.items().get(1).getAudioUrl());
   }
 
   @Test

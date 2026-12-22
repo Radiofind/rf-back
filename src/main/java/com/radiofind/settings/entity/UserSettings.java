@@ -37,6 +37,11 @@ public class UserSettings {
   @Builder.Default
   private ProfileVisibility profileVisibility = ProfileVisibility.EVERYONE;
 
+  @Column(name = "allow_downloads", nullable = false)
+  @ColumnDefault("true")
+  @Builder.Default
+  private boolean allowDownloads = true;
+
   @Column(name = "track_update_notifications", nullable = false)
   @ColumnDefault("true")
   @Builder.Default

@@ -135,14 +135,18 @@ public class TrackService {
 
     return PageResponse.of(tracks, track -> trackMapper.toResponse(
         track,
-        audioStreamTokens.issue(track.getId()),
+        audioStreamTokens.issue(track.getId(), true),
         likedTrackIds.contains(track.getId())));
   }
 
   @Transactional(readOnly = true)
-  public TrackAudio getAudio(Long trackId, String token) {
+  public TrackAudio getAudio(Long trackId, String token, boolean download) {
     if (!audioStreamTokens.grants(token, trackId)) {
       throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Audio link is invalid or expired");
+    }
+
+    if (download && !audioStreamTokens.grantsDownload(token, trackId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Track downloads are disabled");
     }
 
     Track track = trackRepository.findById(trackId)

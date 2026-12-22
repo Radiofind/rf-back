@@ -300,7 +300,7 @@ class TrackServiceTest {
     ArgumentCaptor<Pageable> pageable = ArgumentCaptor.forClass(Pageable.class);
     when(trackRepository.findAll(ArgumentMatchers.<Specification<Track>>any(), pageable.capture()))
         .thenAnswer(invocation -> new PageImpl<>(List.of(track), invocation.getArgument(1), 8));
-    when(audioStreamTokens.issue(42L)).thenReturn("signed");
+    when(audioStreamTokens.issue(42L, true)).thenReturn("signed");
     when(trackLikeRepository.findLikedTrackIds(7L, List.of(42L))).thenReturn(Set.of(42L));
 
     PageResponse<TrackResponse> uploads = trackService.getOwnTracks(
@@ -317,6 +317,7 @@ class TrackServiceTest {
     assertEquals(12, upload.getPlaysCount());
     assertEquals(3, upload.getLikesCount());
     assertTrue(upload.isLiked());
+    assertTrue(upload.isDownloadable());
     assertEquals("/api/tracks/42/audio?token=signed", upload.getAudioUrl());
   }
 
@@ -345,7 +346,7 @@ class TrackServiceTest {
     when(trackRepository.findById(42L)).thenReturn(Optional.of(track));
     when(trackFileStorageService.getAudioPath("a.flac")).thenReturn(Path.of("/audio/a.flac"));
 
-    TrackAudio audio = trackService.getAudio(42L, "signed");
+    TrackAudio audio = trackService.getAudio(42L, "signed", false);
 
     assertEquals(
         new TrackAudio(Path.of("/audio/a.flac"), AudioType.FLAC.getMediaType(), "Neon Lights - Midnight Dreams.flac"),
@@ -357,10 +358,41 @@ class TrackServiceTest {
     when(audioStreamTokens.grants("forged", 42L)).thenReturn(false);
 
     ResponseStatusException error = assertThrows(
-        ResponseStatusException.class, () -> trackService.getAudio(42L, "forged"));
+        ResponseStatusException.class, () -> trackService.getAudio(42L, "forged", false));
 
     assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
     verifyNoInteractions(trackRepository);
+  }
+
+  @Test
+  void downloadIsForbiddenWithAStreamOnlyToken() {
+    when(audioStreamTokens.grants("stream-only", 42L)).thenReturn(true);
+    when(audioStreamTokens.grantsDownload("stream-only", 42L)).thenReturn(false);
+
+    ResponseStatusException error = assertThrows(
+        ResponseStatusException.class, () -> trackService.getAudio(42L, "stream-only", true));
+
+    assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
+    verifyNoInteractions(trackRepository);
+  }
+
+  @Test
+  void downloadIsServedWithADownloadableToken() {
+    Track track = Track.builder()
+        .id(42L)
+        .title("Midnight Dreams")
+        .artistName("Neon Lights")
+        .audioFileName("a.mp3")
+        .audioFormat(AudioType.MP3)
+        .build();
+    when(audioStreamTokens.grants("downloadable", 42L)).thenReturn(true);
+    when(audioStreamTokens.grantsDownload("downloadable", 42L)).thenReturn(true);
+    when(trackRepository.findById(42L)).thenReturn(Optional.of(track));
+    when(trackFileStorageService.getAudioPath("a.mp3")).thenReturn(Path.of("/audio/a.mp3"));
+
+    TrackAudio audio = trackService.getAudio(42L, "downloadable", true);
+
+    assertEquals(Path.of("/audio/a.mp3"), audio.path());
   }
 
   @Test

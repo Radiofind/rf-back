@@ -23,20 +23,28 @@ public class TrackMapper {
   public TrackResponse toResponse(Track track, String audioToken, boolean liked) {
     return responseOf(track, audioToken, liked)
         .own(true)
+        .downloadable(true)
         .build();
   }
 
-  public TrackResponse toListenerResponse(Track track, String audioToken, boolean liked, long listenerId) {
+  public TrackResponse toListenerResponse(
+      Track track,
+      String audioToken,
+      boolean liked,
+      long listenerId,
+      boolean downloadable) {
     return responseOf(track, audioToken, liked)
         .own(track.getOwner().getId() == listenerId)
+        .downloadable(downloadable)
         .build();
   }
 
-  public TrackResponse toLibraryResponse(TrackLike like, String audioToken) {
+  public TrackResponse toLibraryResponse(TrackLike like, String audioToken, boolean downloadable) {
     Track track = like.getTrack();
 
     return responseOf(track, audioToken, true)
         .own(track.getOwner().getId().equals(like.getUser().getId()))
+        .downloadable(downloadable)
         .likedAt(like.getCreatedAt())
         .build();
   }

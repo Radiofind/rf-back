@@ -1,6 +1,7 @@
 package com.radiofind.track.service;
 
 import com.radiofind.common.dto.PageResponse;
+import com.radiofind.track.download.TrackDownloadPermissions;
 import com.radiofind.track.dto.TrackResponse;
 import com.radiofind.track.entity.Track;
 import com.radiofind.track.repository.TrackLikeRepository;
@@ -35,6 +36,9 @@ class TrackListingTest {
   @Mock
   private AudioStreamTokens audioStreamTokens;
 
+  @Mock
+  private TrackDownloadPermissions trackDownloadPermissions;
+
   @InjectMocks
   private TrackListing trackListing;
 
@@ -45,8 +49,6 @@ class TrackListingTest {
     Track liked = Track.builder().id(41L).owner(artist).genres(List.of()).build();
     Track notLiked = Track.builder().id(42L).owner(artist).genres(List.of()).build();
     when(trackLikeRepository.findLikedTrackIds(7L, List.of(41L, 42L))).thenReturn(Set.of(41L));
-    when(audioStreamTokens.issue(41L)).thenReturn("token-41");
-    when(audioStreamTokens.issue(42L)).thenReturn("token-42");
 
     List<TrackResponse> tracks = trackListing.forListener(new PageImpl<>(List.of(liked, notLiked)), 7L).items();
 
@@ -65,6 +67,26 @@ class TrackListingTest {
 
     assertTrue(tracks.get(0).isOwn());
     assertFalse(tracks.get(1).isOwn());
+  }
+
+  @Test
+  void onlyPermittedTracksAreDownloadableAndGetADownloadableAudioLink() {
+    User artist = User.builder().id(1L).build();
+    Track downloadable = Track.builder().id(41L).owner(artist).genres(List.of()).build();
+    Track streamOnly = Track.builder().id(42L).owner(artist).genres(List.of()).build();
+    when(trackLikeRepository.findLikedTrackIds(7L, List.of(41L, 42L))).thenReturn(Set.of());
+    when(trackDownloadPermissions.downloadableTrackIds(List.of(downloadable, streamOnly), 7L))
+        .thenReturn(Set.of(41L));
+    when(audioStreamTokens.issue(41L, true)).thenReturn("downloadable");
+    when(audioStreamTokens.issue(42L, false)).thenReturn("stream-only");
+
+    List<TrackResponse> tracks = trackListing.forListener(
+        new PageImpl<>(List.of(downloadable, streamOnly)), 7L).items();
+
+    assertTrue(tracks.get(0).isDownloadable());
+    assertEquals("/api/tracks/41/audio?token=downloadable", tracks.get(0).getAudioUrl());
+    assertFalse(tracks.get(1).isDownloadable());
+    assertEquals("/api/tracks/42/audio?token=stream-only", tracks.get(1).getAudioUrl());
   }
 
   @Test

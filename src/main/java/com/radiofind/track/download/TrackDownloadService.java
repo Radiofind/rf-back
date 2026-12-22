@@ -23,6 +23,8 @@ public class TrackDownloadService {
 
   private final TrackDownloadRepository trackDownloadRepository;
 
+  private final TrackDownloadPermissions trackDownloadPermissions;
+
   private final Clock clock;
 
   @Transactional
@@ -33,6 +35,10 @@ public class TrackDownloadService {
 
     if (track.getOwner().getId().equals(userId)) {
       return;
+    }
+
+    if (!trackDownloadPermissions.permits(track, userId)) {
+      throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Track downloads are disabled");
     }
 
     trackDownloadRepository.insert(trackId, userId, clock.instant());
