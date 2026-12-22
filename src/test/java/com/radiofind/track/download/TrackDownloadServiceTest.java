@@ -35,6 +35,9 @@ class TrackDownloadServiceTest {
   @Mock
   private TrackDownloadRepository trackDownloadRepository;
 
+  @Mock
+  private TrackDownloadPermissions trackDownloadPermissions;
+
   @Spy
   private Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 
@@ -45,10 +48,26 @@ class TrackDownloadServiceTest {
   void everyDownloadOfAnotherUsersTrackIsRecorded() {
     Track track = Track.builder().id(42L).owner(User.builder().id(1L).build()).build();
     when(trackRepository.findById(42L)).thenReturn(Optional.of(track));
+    when(trackDownloadPermissions.permits(track, 7L)).thenReturn(true);
 
     trackDownloadService.recordDownload(new CustomUserDetails(User.builder().id(7L).build()), 42L);
 
     verify(trackDownloadRepository).insert(42L, 7L, NOW);
+  }
+
+  @Test
+  void downloadOfATrackWhoseOwnerForbadeDownloadsIsForbiddenAndNotRecorded() {
+    Track track = Track.builder().id(42L).owner(User.builder().id(1L).build()).build();
+    when(trackRepository.findById(42L)).thenReturn(Optional.of(track));
+    when(trackDownloadPermissions.permits(track, 7L)).thenReturn(false);
+    CustomUserDetails fan = new CustomUserDetails(User.builder().id(7L).build());
+
+    ResponseStatusException error = assertThrows(
+        ResponseStatusException.class,
+        () -> trackDownloadService.recordDownload(fan, 42L));
+
+    assertEquals(HttpStatus.FORBIDDEN, error.getStatusCode());
+    verifyNoInteractions(trackDownloadRepository);
   }
 
   @Test

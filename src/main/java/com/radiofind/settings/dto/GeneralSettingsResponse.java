@@ -18,6 +18,8 @@ public class GeneralSettingsResponse {
 
   private ProfileVisibility profileVisibility;
 
+  private boolean allowDownloads;
+
   private AudioQuality audioQuality;
 
   private AccentColor accentColor;

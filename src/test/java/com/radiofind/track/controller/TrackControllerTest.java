@@ -96,7 +96,7 @@ class TrackControllerTest {
   @Test
   void audioIsStreamedWithoutLoginInTheRequestedByteRange() throws Exception {
     Path audio = Files.write(coversPath.resolve("a.mp3"), new byte[] { 1, 2, 3, 4, 5 });
-    when(trackService.getAudio(42L, "signed"))
+    when(trackService.getAudio(42L, "signed", false))
         .thenReturn(new TrackAudio(audio, MediaType.parseMediaType("audio/mpeg"), "Neon - Midnight.mp3"));
 
     mockMvc.perform(get("/api/tracks/42/audio").param("token", "signed").header("Range", "bytes=1-2"))
@@ -107,7 +107,7 @@ class TrackControllerTest {
   @Test
   void downloadedAudioIsSavedUnderArtistAndTitle() throws Exception {
     Path audio = Files.write(coversPath.resolve("a.mp3"), new byte[] { 1 });
-    when(trackService.getAudio(42L, "signed"))
+    when(trackService.getAudio(42L, "signed", true))
         .thenReturn(new TrackAudio(audio, MediaType.parseMediaType("audio/mpeg"), "Neon Lights - Midnight Dreams.mp3"));
 
     mockMvc.perform(get("/api/tracks/42/audio").param("token", "signed").param("download", "true"))

@@ -51,7 +51,7 @@ public class TrackController {
       @PathVariable Long trackId,
       @RequestParam String token,
       @RequestParam(defaultValue = "false") boolean download) {
-    TrackAudio audio = trackService.getAudio(trackId, token);
+    TrackAudio audio = trackService.getAudio(trackId, token, download);
     ResponseEntity.BodyBuilder response = ResponseEntity.ok().contentType(audio.mediaType());
 
     if (download) {
