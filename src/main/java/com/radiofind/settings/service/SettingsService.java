@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -46,6 +47,7 @@ public class SettingsService {
     settings.setLanguage(request.getLanguage());
     settings.setRadioMode(request.getRadioMode());
     settings.setProfileVisibility(request.getProfileVisibility());
+    settings.setAllowDownloads(request.getAllowDownloads());
     settings.setAudioQuality(request.getAudioQuality());
     settings.setAccentColor(request.getAccentColor());
 
@@ -91,6 +93,22 @@ public class SettingsService {
         .collect(Collectors.toMap(Function.identity(), userId -> stored.getOrDefault(userId, byDefault)));
   }
 
+  @Transactional(readOnly = true)
+  public boolean allowsDownloads(long userId) {
+    return findSettings(userId).isAllowDownloads();
+  }
+
+  @Transactional(readOnly = true)
+  public Set<Long> usersAllowingDownloads(Collection<Long> userIds) {
+    Map<Long, Boolean> stored = userSettingsRepository.findByUserIdIn(userIds).stream()
+        .collect(Collectors.toMap(settings -> settings.getUser().getId(), UserSettings::isAllowDownloads));
+    boolean byDefault = UserSettings.builder().build().isAllowDownloads();
+
+    return userIds.stream()
+        .filter(userId -> stored.getOrDefault(userId, byDefault))
+        .collect(Collectors.toSet());
+  }
+
   @EventListener
   @Transactional(propagation = Propagation.MANDATORY)
   public void forgetDeletedAccount(AccountDeletedEvent event) {
@@ -114,6 +132,7 @@ public class SettingsService {
         .language(settings.getLanguage())
         .radioMode(settings.isRadioMode())
         .profileVisibility(settings.getProfileVisibility())
+        .allowDownloads(settings.isAllowDownloads())
         .audioQuality(settings.getAudioQuality())
         .accentColor(settings.getAccentColor())
         .build();

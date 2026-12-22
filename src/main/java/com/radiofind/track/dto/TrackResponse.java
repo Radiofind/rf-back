@@ -46,6 +46,8 @@ public class TrackResponse {
 
   private boolean own;
 
+  private boolean downloadable;
+
   private Instant createdAt;
 
   private Instant likedAt;

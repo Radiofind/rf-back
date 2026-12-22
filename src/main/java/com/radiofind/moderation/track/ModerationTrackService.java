@@ -71,7 +71,7 @@ public class ModerationTrackService {
 
     return moderationTrackMapper.toDetails(
         track,
-        audioStreamTokens.issue(trackId),
+        audioStreamTokens.issue(trackId, false),
         trackReportRepository.countByTrackIdAndStatus(trackId, TrackReportStatus.OPEN),
         trackReviewFlagRepository.findByTrackIdOrderBySimilarityDesc(trackId),
         trackReviewRepository.findFirstByTrackIdOrderByCreatedAtDescIdDesc(trackId).orElse(null));

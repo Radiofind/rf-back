@@ -23,6 +23,9 @@ public class UpdateGeneralSettingsRequest {
   private ProfileVisibility profileVisibility;
 
   @NotNull
+  private Boolean allowDownloads;
+
+  @NotNull
   private AudioQuality audioQuality;
 
   @NotNull

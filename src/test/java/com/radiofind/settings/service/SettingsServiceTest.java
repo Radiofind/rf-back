@@ -21,6 +21,7 @@ import org.mockito.ArgumentCaptor;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -60,6 +61,7 @@ class SettingsServiceTest {
         .language(Language.DE)
         .radioMode(false)
         .profileVisibility(ProfileVisibility.ONLY_ME)
+        .allowDownloads(false)
         .audioQuality(AudioQuality.LOW)
         .accentColor(AccentColor.OCEAN)
         .build();
@@ -75,6 +77,7 @@ class SettingsServiceTest {
         .language(Language.EN)
         .radioMode(true)
         .profileVisibility(ProfileVisibility.EVERYONE)
+        .allowDownloads(true)
         .audioQuality(AudioQuality.HIGH)
         .accentColor(AccentColor.VIOLET)
         .build(), response);
@@ -88,6 +91,7 @@ class SettingsServiceTest {
         .language(Language.FR)
         .radioMode(false)
         .profileVisibility(ProfileVisibility.FOLLOWERS)
+        .allowDownloads(false)
         .audioQuality(AudioQuality.NORMAL)
         .accentColor(AccentColor.PLUM)
         .build()));
@@ -97,6 +101,7 @@ class SettingsServiceTest {
     assertEquals(Language.FR, response.getLanguage());
     assertEquals(false, response.isRadioMode());
     assertEquals(ProfileVisibility.FOLLOWERS, response.getProfileVisibility());
+    assertFalse(response.isAllowDownloads());
     assertEquals(AudioQuality.NORMAL, response.getAudioQuality());
     assertEquals(AccentColor.PLUM, response.getAccentColor());
   }
@@ -116,6 +121,7 @@ class SettingsServiceTest {
     assertEquals(Language.DE, response.getLanguage());
     assertEquals(false, response.isRadioMode());
     assertEquals(ProfileVisibility.ONLY_ME, response.getProfileVisibility());
+    assertFalse(response.isAllowDownloads());
     assertEquals(AudioQuality.LOW, response.getAudioQuality());
     assertEquals(AccentColor.OCEAN, response.getAccentColor());
   }
@@ -131,6 +137,7 @@ class SettingsServiceTest {
     verify(userRepository, never()).getReferenceById(any());
     assertEquals(3L, existing.getId());
     assertEquals(Language.DE, existing.getLanguage());
+    assertFalse(existing.isAllowDownloads());
     assertEquals(AccentColor.OCEAN, existing.getAccentColor());
   }
 
@@ -195,5 +202,32 @@ class SettingsServiceTest {
     Map<Long, ProfileVisibility> visibilities = settingsService.profileVisibilitiesOf(List.of(1L, 2L));
 
     assertEquals(Map.of(1L, ProfileVisibility.FOLLOWERS, 2L, ProfileVisibility.EVERYONE), visibilities);
+  }
+
+  @Test
+  void userWhoNeverSavedSettingsAllowsDownloads() {
+    when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.empty());
+
+    assertTrue(settingsService.allowsDownloads(USER_ID));
+  }
+
+  @Test
+  void userWhoTurnedDownloadsOffDoesNotAllowThem() {
+    when(userSettingsRepository.findByUserId(USER_ID)).thenReturn(Optional.of(UserSettings.builder()
+        .allowDownloads(false)
+        .build()));
+
+    assertFalse(settingsService.allowsDownloads(USER_ID));
+  }
+
+  @Test
+  void onlyUsersWhoDidNotTurnDownloadsOffAllowThemInAList() {
+    when(userSettingsRepository.findByUserIdIn(List.of(1L, 2L, 3L))).thenReturn(List.of(
+        UserSettings.builder().user(User.builder().id(1L).build()).allowDownloads(false).build(),
+        UserSettings.builder().user(User.builder().id(2L).build()).allowDownloads(true).build()));
+
+    Set<Long> allowing = settingsService.usersAllowingDownloads(List.of(1L, 2L, 3L));
+
+    assertEquals(Set.of(2L, 3L), allowing);
   }
 }
